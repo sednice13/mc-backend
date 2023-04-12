@@ -21,8 +21,23 @@ try {
         }
     })
 
+    io.on('connection', (socket) =>  {
+
+        console.log( 'User is connected ' + socket.id)
+
+        //för senare inför if sats som kan kolla inlogg
+
+        socket.on('message_sent', (data) => {
+
+            socket.broadcast.emit('message_receive', data)
+        })
+
+
+        
+    })
+
     server.listen(8081, () => { 
-        console.log('Server running')
+        console.log('Server running on port 8081')
     })
 
 

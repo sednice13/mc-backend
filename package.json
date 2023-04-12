@@ -5,8 +5,8 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "start": "nodemon --inspect -r dotenv/config src/server.js",
-    "dev": "nodemon --inspect -r dotenv/config src/server.js",
+    "start": "nodemon --inspect -r dotenv/config server.js",
+    "dev": "nodemon --inspect -r dotenv/config server.js",
     "lint": "npx eslint ./src || exit 0",
     "lint:fix": "npx eslint ./src --fix || exit 0"
   },
