@@ -29,7 +29,9 @@ try {
 
         socket.on('message_sent', (data) => {
 
-            socket.broadcast.emit('message_receive', data)
+            console.log(data)
+            io.sockets.emit('message_receive', data)
+            //test
         })
 
 
