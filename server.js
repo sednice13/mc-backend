@@ -1,8 +1,9 @@
-import  express  from "express";
+import express from "express";
 import http from 'http'
 import { Server } from "socket.io";
 import cors from "cors"
 import helmet from 'helmet'
+import { McController } from "./src/controller/mccontroler.js";
 
 
 try {
@@ -11,7 +12,11 @@ try {
     app.use(cors())
     app.use(helmet())
 
-    
+    const mccontroller = new McController()
+
+
+
+
     const server = http.createServer(app)
 
     const io = new Server(server, {
@@ -21,13 +26,15 @@ try {
         }
     })
 
-    io.on('connection', (socket) =>  {
+    io.on('connection', (socket) => {
 
-        console.log( 'User is connected ' + socket.id)
+        console.log('User is connected ' + socket.id)
 
         //för senare inför if sats som kan kolla inlogg
 
         socket.on('message_sent', (data) => {
+
+       mccontroller.sendMessageToMcServer(data)
 
             console.log(data)
             io.sockets.emit('message_receive', data)
@@ -35,15 +42,15 @@ try {
         })
 
 
-        
+
     })
 
-    server.listen(8081, () => { 
+    server.listen(8081, () => {
         console.log('Server running on port 8081')
     })
 
 
 } catch (error) {
-    
+
 }
 
