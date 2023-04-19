@@ -24,4 +24,9 @@ export class McController {
 
 
     }
+
+    async handleMcChatToSocket() {
+
+        
+    }
 }

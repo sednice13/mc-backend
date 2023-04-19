@@ -14,7 +14,7 @@ try {
 
     const mccontroller = new McController()
 
-
+    app.use(express.json())
 
 
     const server = http.createServer(app)
@@ -45,9 +45,19 @@ try {
 
     })
 
+
+
     server.listen(8081, () => {
         console.log('Server running on port 8081')
     })
+
+    // Middleware to be executed before the routes.
+  app.use((req, res, next) => {
+    
+    res.io = io
+
+    next()
+  })
 
 
 } catch (error) {
