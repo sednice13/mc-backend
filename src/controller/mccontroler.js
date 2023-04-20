@@ -25,8 +25,8 @@ export class McController {
 
     }
 
-    async handleMcChatToSocket() {
+    async handleMcChatToSocket(req, res, next) {
 
-        
+        console.log(req)
     }
 }
