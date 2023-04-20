@@ -3,4 +3,6 @@ import { McController } from '../controller/mccontroler.js'
 
 export const router = express.Router()
 
-router.post('/create', authenticateJWT, (req, res, next) => controller.Create(req, res, next))
+const controller = new McController()
+
+router.post('/mchandle', (req, res, next) => controller.handleMcChatToSocket(req, res, next))
