@@ -1,8 +1,10 @@
 import fetch from 'node-fetch'
 import mojangApi from 'mojang-api'
+import fs from 'fs'
+import jwt from 'jsonwebtoken'
 export class McController {
 
-    async sendMessageToMcServer(data) {
+    async sendMessageToMcServer(data, payload) {
 
         try {
 
@@ -84,4 +86,29 @@ export class McController {
                 res.status(500).json({message: 'Something gone wrong'})
             }
         } 
+
+    /**
+ * Verify jwt.
+ *
+ * @param {object} req Request object.
+ * @param {object} res response object.
+ * @param {Function} next the next object.
+ */
+async authenticateJWT (data)  {
+    try {
+        const token = data.token;
+        if (!token) {
+            throw new Error('No token')
+        }
+
+        const publicKey = fs.readFileSync(process.env.ACCESS_TOKEN_PUBLIC)
+
+      const payload = jwt.verify(token, publicKey)
+  
+      return payload
+      
+    } catch (error) {
+      throw error
+    }
+  }
 }

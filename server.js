@@ -30,20 +30,39 @@ try {
     })
 
     io.on('connection', (socket) => {
+        
+            
+            console.log('User is connected ' + socket.id)
 
-        console.log('User is connected ' + socket.id)
+            //för senare inför if sats som kan kolla inlogg
+    
+            socket.on('message_sent', async (data) => {
+              try {
+            const payload = await mccontroller.authenticateJWT(data)
+    
+              if(payload.uuid) {
+               await  mccontroller.sendMessageToMcServer(data.message, payload.mcname)
+              } else {
 
-        //för senare inför if sats som kan kolla inlogg
+                throw new Error('Not connected account')
+              }
+             
+                const message = payload.mcname + ' ' + data.message
+                console.log(data)
+                io.sockets.emit('message_receive', message)
+            }
+            catch (error) {
 
-        socket.on('message_sent', (data) => {
+              console.log(error)
+              socket.emit('message_receive', error.message)
+            }
+            })
+    
 
-       mccontroller.sendMessageToMcServer(data)
 
-            console.log(data)
-            io.sockets.emit('message_receive', data)
-            //test
-        })
 
+        
+       
 
 
     })
