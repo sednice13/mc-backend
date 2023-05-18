@@ -1,4 +1,5 @@
 import fetch from 'node-fetch'
+import mojangApi from 'mojang-api'
 export class McController {
 
     async sendMessageToMcServer(data) {
@@ -9,7 +10,7 @@ export class McController {
                 message: data
             }
 
-          const request = await fetch('http://localhost:8000/sendmessage', {
+          const request = await fetch('http://146.59.212.161:9308/sendmessage', {
                 method: 'POST',
                 headers: {
                     "Content-Type": "application/json",
@@ -28,6 +29,10 @@ export class McController {
     async handleMcChatToSocket(req, res, next) {
         console.log('test')
         console.log(req.body)
+
+        res.io.sockets.emit('message_receive', req.body.message)
+
+
         res.status(200).json({message: 'Det sickades till servern'})
 
 
@@ -35,4 +40,48 @@ export class McController {
 
 
     }
+
+    async connectMinecraftAccount(req, res, next) {
+   
+        try {
+            const sentdata = {
+                account: data
+            }
+    
+          const request = await fetch('linkminecraft', {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                }, 
+                body: JSON.stringify(sentdata),
+            })
+        } catch (error) {
+            
+        }
+    
+        }
+
+        async getMinecraftHead(req, res, next) {
+            try {
+                console.log(req.body)
+        
+                mojangApi.profile(req.body.uuid, function(err, profile) {
+                     
+                    if (err) {
+                        console.error(err)
+                        res.status(500).json({message: 'Something gone wrong'})
+                        return
+                    }
+        
+                    // Skicka skin URL som svar
+                    const skinBase64 = profile.properties[0].value
+                    const skin = JSON.parse(Buffer.from(skinBase64, 'base64').toString())
+                    res.send(skin.textures.SKIN.url)
+                });
+            }
+            catch(error) {
+                console.error(error)
+                res.status(500).json({message: 'Something gone wrong'})
+            }
+        } 
 }

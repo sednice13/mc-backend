@@ -20,7 +20,7 @@ try {
 
     const server = http.createServer(app)
 
-    app.use('/', router)
+    
 
     const io = new Server(server, {
         cors: {
@@ -55,13 +55,13 @@ try {
     })
 
     // Middleware to be executed before the routes.
- // app.use((req, res, next) => {
+  app.use((req, res, next) => {
     
-   // res.io = io
+    res.io = io
 
-    //next()
- // })
-
+    next()
+  })
+  app.use('/', router)
 
 } catch (error) {
 
