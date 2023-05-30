@@ -44,7 +44,7 @@ try {
                await  mccontroller.sendMessageToMcServer(data.message, payload.mcname)
               } else {
 
-                throw new Error('Not connected account')
+                throw new Error('Not connected  mc account')
               }
              
                 const message = payload.mcname + ' ' + data.message
