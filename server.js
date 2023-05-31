@@ -33,8 +33,6 @@ try {
         
             
             console.log('User is connected ' + socket.id)
-
-            //för senare inför if sats som kan kolla inlogg
     
             socket.on('message_sent', async (data) => {
               try {
@@ -69,11 +67,11 @@ try {
 
 
 
-    server.listen(8081, () => {
-        console.log('Server running on port 8081')
+    server.listen(process.env.PORT, () => {
+        console.log('Server running on port ' + process.env.PORT)
     })
 
-    // Middleware to be executed before the routes.
+
   app.use((req, res, next) => {
     
     res.io = io

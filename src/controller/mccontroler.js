@@ -1,15 +1,15 @@
 import fetch from 'node-fetch'
-import mojangApi from 'mojang-api'
 import fs from 'fs'
 import jwt from 'jsonwebtoken'
 export class McController {
 
-    async sendMessageToMcServer(data, payload) {
+    async sendMessageToMcServer(datamessage, name) {
 
         try {
 
             const sentdata = {
-                message: data
+                message: datamessage,
+                mcname: name
             }
 
           const request = await fetch('http://146.59.212.161:9308/sendmessage', {
@@ -19,7 +19,6 @@ export class McController {
                 }, 
                 body: JSON.stringify(sentdata),
             })
-
             console.log(request)
         } catch (error) {
             console.log('Fel' + error )
@@ -45,13 +44,7 @@ export class McController {
     }
 
 
-    /**
- * Verify jwt.
- *
- * @param {object} req Request object.
- * @param {object} res response object.
- * @param {Function} next the next object.
- */
+
 async authenticateJWT (data)  {
     try {
         const token = data.token;
