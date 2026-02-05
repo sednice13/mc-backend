@@ -1,6 +1,4 @@
 /* eslint-disable no-useless-catch */
-import fetch from 'node-fetch'
-import fs from 'fs'
 import jwt from 'jsonwebtoken'
 /**
  *
@@ -58,10 +56,13 @@ export class McController {
         throw new Error('Please log in')
       }
 
-      const publicKey = fs.readFileSync(process.env.ACCESS_TOKEN_PUBLIC)
+      const publicKey = process.env.ACCESS_TOKEN_PUBLIC
 
-      const payload = jwt.verify(token, publicKey)
+      if (!publicKey) {
+        throw new Error('Missing ACCESS_TOKEN_PUBLIC')
+      }
 
+      const payload = jwt.verify(token, publicKey.replace(/\\n/g, '\n'))
       return payload
     } catch (error) {
       throw error

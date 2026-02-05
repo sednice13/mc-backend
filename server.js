@@ -1,6 +1,7 @@
 import express from 'express'
 import http from 'http'
 import { Server } from 'socket.io'
+import { WebSocketServer } from 'ws'
 import cors from 'cors'
 import helmet from 'helmet'
 import { router } from './src/routes/router.js'
@@ -25,6 +26,45 @@ try {
     }
   })
 
+  const wsClients = new Set()
+  const wss = new WebSocketServer({ server, path: '/ws' })
+  const broadcastToWs = (payload) => {
+    const data = JSON.stringify(payload)
+    for (const client of wsClients) {
+      if (client.readyState === client.OPEN) {
+        client.send(data)
+      }
+    }
+  }
+
+  wss.on('connection', (ws) => {
+    wsClients.add(ws)
+    console.log('WebSocket client connected')
+
+    ws.on('message', (raw) => {
+      try {
+        const text = raw.toString()
+        const data = JSON.parse(text)
+        if (data?.type === 'mc-chat' && data?.player && data?.message) {
+          const message = data.player + ' ' + data.message
+          io.sockets.emit('message_receive', message)
+        }
+      } catch (error) {
+        console.log('WebSocket message error', error)
+      }
+    })
+
+    ws.on('close', () => {
+      wsClients.delete(ws)
+      console.log('WebSocket client disconnected')
+    })
+
+    ws.on('error', (error) => {
+      wsClients.delete(ws)
+      console.log('WebSocket error', error)
+    })
+  })
+
   io.on('connection', (socket) => {
     console.log('User is connected ' + socket.id)
 
@@ -38,6 +78,7 @@ try {
           throw new Error('Not connected  mc account')
         }
 
+        broadcastToWs({ message: data.message, mcname: payload.mcname })
         const message = payload.mcname + ' ' + data.message
         console.log(data)
         io.sockets.emit('message_receive', message)
@@ -61,3 +102,4 @@ try {
 } catch (error) {
 
 }
+
