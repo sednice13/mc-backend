@@ -5,6 +5,68 @@ import jwt from 'jsonwebtoken'
  */
 export class McController {
   /**
+   * Verify player link by asking plugin through websocket.
+   *
+   * @param {object} req request object.
+   * @param {object} res response object.
+   */
+  async verifyMinecraftConnection (req, res) {
+    const playername = req.body?.playername
+    const verifyCode = Number(req.body?.verifyCode)
+
+    if (!playername || !Number.isInteger(verifyCode) || verifyCode < 100000 || verifyCode > 999999) {
+      res.status(400).json({ message: 'Invalid playername or verifyCode.' })
+      return
+    }
+
+    const wsClients = res.wsClients
+    const pendingVerifyRequests = res.pendingVerifyRequests
+
+    if (!wsClients || wsClients.size === 0) {
+      res.status(503).json({ message: 'Minecraft plugin websocket is not connected.' })
+      return
+    }
+
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const payload = JSON.stringify({
+      type: 'verify-link-request',
+      requestId,
+      player: playername,
+      code: verifyCode
+    })
+
+    const responsePromise = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        pendingVerifyRequests.delete(requestId)
+        reject(new Error('Verification timeout.'))
+      }, 7000)
+      pendingVerifyRequests.set(requestId, { resolve, reject, timeout })
+    })
+
+    for (const client of wsClients) {
+      if (client.readyState === client.OPEN) {
+        client.send(payload)
+      }
+    }
+
+    try {
+      const verifyResponse = await responsePromise
+      if (verifyResponse?.ok && verifyResponse?.uuid) {
+        res.status(200).json({
+          playername: verifyResponse.player,
+          uuid: verifyResponse.uuid
+        })
+        return
+      }
+      res.status(409).json({
+        message: verifyResponse?.reason || 'Verification failed.'
+      })
+    } catch (error) {
+      res.status(504).json({ message: error.message || 'Verification failed.' })
+    }
+  }
+
+  /**
    * Send message to mc server.
    *
    * @param {string} datamessage message.

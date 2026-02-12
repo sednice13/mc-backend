@@ -14,6 +14,7 @@ try {
   app.use(helmet())
 
   const mccontroller = new McController()
+  const pendingVerifyRequests = new Map()
 
   app.use(express.json())
 
@@ -48,6 +49,17 @@ try {
         if (data?.type === 'mc-chat' && data?.player && data?.message) {
           const message = data.player + ' ' + data.message
           io.sockets.emit('message_receive', message)
+          return
+        }
+
+        if (data?.type === 'verify-link-response' && data?.requestId) {
+          const pending = pendingVerifyRequests.get(data.requestId)
+          if (!pending) {
+            return
+          }
+          pendingVerifyRequests.delete(data.requestId)
+          clearTimeout(pending.timeout)
+          pending.resolve(data)
         }
       } catch (error) {
         console.log('WebSocket message error', error)
@@ -95,6 +107,8 @@ try {
 
   app.use((req, res, next) => {
     res.io = io
+    res.wsClients = wsClients
+    res.pendingVerifyRequests = pendingVerifyRequests
 
     next()
   })
